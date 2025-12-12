@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  chatbot-api:
+    image: my-chatbot-api:latest
+    build: .
+    container_name: chatbot_backend
+    ports:
+      - "8000:8000"
+
+    # command: overrides the default CMD to keep container alive
