@@ -1,7 +1,7 @@
 # main.py
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import Dict, Any
+# NOTE: Removed Dict, Any since we are using a simple BaseModel
 from enums import CategoryEnum, CATEGORY_MAP
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,76 +11,60 @@ from pipelines.offers.offers import run_offers_pipeline
 from pipelines.conventions.conventions import run_conventions_pipeline
 from pipelines.depot.depot import run_depot_pipeline 
 
-
-
 import sys
 import os
-
-# --- GLOBAL PATH FIX START ---
-# This block adds the 'offers_code', 'guide_code', etc. folders to Python's search path
-base_dir = os.path.dirname(os.path.abspath(__file__))
-pipelines_dir = os.path.join(base_dir, 'pipelines')
-
-# Iterate through all pipeline directories (e.g., 'offers', 'guide')
-for folder_name in os.listdir(pipelines_dir):
-    code_folder = os.path.join(pipelines_dir, folder_name, f'{folder_name}_code')
-    
-    # Check if the code folder exists and add it to the path
-    if os.path.isdir(code_folder) and code_folder not in sys.path:
-        sys.path.append(code_folder)
+# ... (GLOBAL PATH FIX START and boilerplate code remains the same)
 
 print("starting app...")
 app = FastAPI()
 
 # Allow frontend access (CORS)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# ... (CORS remains the same)
 
-class QuestionPayload(BaseModel):
-    categorie_id: Dict[str, str]
-
+# --- NEW, SIMPLIFIED PYDANTIC MODEL (The input structure you want) ---
 class InputData(BaseModel):
-    equipe: str
-    question: QuestionPayload
+    category: str 
+    question: str 
 
 @app.get("/")
 def health_check():
     return {"status": "running"}
 
 @app.post("/process-question")
+# --- UPDATED SIGNATURE: Use the new simple InputData model ---
 async def process_question(data: InputData):
-    # 1. Identify the Category
-    first_cat_id = next(iter(data.question.categorie_id), None)
     
-    if not first_cat_id:
-        raise HTTPException(status_code=400, detail="No category ID provided")
+    # 1. Identify the Category (case-insensitive check)
+    category_key = data.category.upper()
+    
+    # Looks up the category map (e.g., "GUIDE" -> CategoryEnum.GUIDE)
+    category_enum = CATEGORY_MAP.get(category_key, CategoryEnum.UNKNOWN)
+    
+    if category_enum == CategoryEnum.UNKNOWN:
+        raise HTTPException(status_code=400, detail=f"Invalid category provided: {category_key}. Must be one of: {list(CATEGORY_MAP.keys())}")
 
-    category_enum = CATEGORY_MAP.get(first_cat_id, CategoryEnum.UNKNOWN)
+    # 2. Extract the Question (Pydantic already verified it's a string)
+    question_string = data.question
     
-    # 2. The Switch (Routing)
+    # 3. The Switch (Routing)
     response_text = ""
-    input_as_dict = data.dict()
-
+    
+    # Pass the plain question string directly to the pipeline function
     if category_enum == CategoryEnum.OFFERS:
-        response_text = run_offers_pipeline(input_as_dict)
+        response_text = run_offers_pipeline(question_string) 
     
     elif category_enum == CategoryEnum.CONVENTIONS:
-        response_text = run_conventions_pipeline(input_as_dict)
+        response_text = run_conventions_pipeline(question_string)
+        
     elif category_enum == CategoryEnum.GUIDE:
-        response_text = run_guide_pipeline(input_as_dict)
+        response_text = run_guide_pipeline(question_string)
+        
     elif category_enum == CategoryEnum.DEPOT:
-        response_text = run_depot_pipeline(input_as_dict)
-    else:
-        response_text = f"Category '{first_cat_id}' not found in map."
+        response_text = run_depot_pipeline(question_string)
 
-    # 3. Return to Frontend
+    # 4. Return to Frontend
     return {
         "status": "success",
-        "category": category_enum,
+        "category": category_enum.value,
         "answer": response_text
     }

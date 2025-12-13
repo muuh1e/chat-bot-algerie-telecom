@@ -21,17 +21,14 @@ You are an expert in Company Offers.
 Analyze the input JSON and provide a structured summary of the requested offers.
 """
 
-def run_offers_pipeline(input_json: dict):
+def run_offers_pipeline(query):
     logger.info("=" * 80)
     logger.info("Starting Offers Pipeline")
     logger.info("=" * 80)
     
     # 1. Convert the input dict to a string to pass to the LLM
-    user_content_str = json.dumps(input_json, indent=2, ensure_ascii=False)
+    user_content_str = json.dumps(query, indent=2, ensure_ascii=False)
     logger.info(f"Input JSON received: {user_content_str[:200]}...")
-    
-    query = "gamer offer " # should be extracted from the json
-    logger.info(f"Query for retriever: '{query}'")
     logger.info(f"Requesting K=3 documents from retriever")
     
     # Call retriever

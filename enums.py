@@ -9,10 +9,10 @@ class CategoryEnum(str, Enum):
     UNKNOWN = "unknown"
 
 # A simple dictionary to map the ID from JSON to the Enum
-# You can change these IDs to match your actual database/logic
+# --- FIX: Change keys to match the uppercase strings generated in main.py ---
 CATEGORY_MAP = {
-    "1": CategoryEnum.OFFERS,
-    "2": CategoryEnum.CONVENTIONS,
-    "3": CategoryEnum.GUIDE,
-    "4": CategoryEnum.DEPOT
+    "OFFERS": CategoryEnum.OFFERS,       # Now looks for "OFFERS"
+    "CONVENTIONS": CategoryEnum.CONVENTIONS, # Now looks for "CONVENTIONS"
+    "GUIDE": CategoryEnum.GUIDE,         # Now looks for "GUIDE"
+    "DEPOT": CategoryEnum.DEPOT          # Now looks for "DEPOT"
 }
