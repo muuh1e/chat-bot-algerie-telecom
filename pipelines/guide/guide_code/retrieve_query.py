@@ -1,4 +1,4 @@
-from scripts.retrieval_function import retrieve
+from .scripts.retrieval_function import retrieve
 result = retrieve("Quels sont les frais d'accès pour un nouveau Pack IDOOM Fibre ?", top_k=1)
 print(result)
 

@@ -8,4 +8,20 @@ services:
     ports:
       - "8000:8000"
 
-    # command: overrides the default CMD to keep container alive
+
+
+    
+    # ----------------------------------------------------
+    #  --- ADD THIS SECTION FOR LIVE CODE RELOADING ---
+    # ----------------------------------------------------
+    volumes:
+      # Mounts the current directory ('.') into the container's working directory (/app)
+      # :Z is CRITICAL on Fedora/SELinux to grant the container access.
+      - .:/app:Z 
+
+    # ----------------------------------------------------
+    #  --- IMPORTANT: Update CMD for Uvicorn Reload ---
+    # ----------------------------------------------------
+    # We must enable uvicorn's --reload flag so it detects changes.
+    # Note: Uvicorn restart will be slow due to reloading the heavy models.
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

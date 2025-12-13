@@ -1,6 +1,6 @@
 # pipelines/offers/offers.py
 from deepseek_client import call_deepseek
-from offers_code.Retriever import Retriever
+from .offers_code.Retriever import Retriever
 import json
 import logging
 
@@ -38,33 +38,15 @@ def run_offers_pipeline(input_json: dict):
     context = Retriever(query=query, K=3)
     
     # Log retriever results
-    logger.info(f"Retriever returned {len(context)} documents")
+    logger.info(f"Retriever returned context (length: {len(context)} characters)")
     
-    if context:
+    if context and context != "No relevant documents found.":
         logger.info("-" * 80)
-        logger.info("RETRIEVED DOCUMENTS:")
+        logger.info("RETRIEVED CONTEXT FOR LLM:")
         logger.info("-" * 80)
-        for i, doc_str in enumerate(context, 1):
-            try:
-                doc = json.loads(doc_str)
-                logger.info(f"\n📄 Document {i}:")
-                logger.info(f"  - Rank: {doc.get('rank')}")
-                logger.info(f"  - Score: {doc.get('score', 0):.4f}")
-                logger.info(f"  - Layer: {doc.get('layer', 'unknown')}")
-                logger.info(f"  - Document ID: {doc.get('document_id', 'N/A')}")
-                logger.info(f"  - Title (FR): {doc.get('title_fr', 'N/A')}")
-                logger.info(f"  - Title (AR): {doc.get('title_ar', 'N/A')}")
-                
-                # Log a snippet of the full document
-                full_doc = doc.get('full_document', {})
-                if isinstance(full_doc, dict):
-                    full_doc_str = json.dumps(full_doc, ensure_ascii=False, indent=2)
-                    logger.info(f"  - Full Document Preview: {full_doc_str[:300]}...")
-                else:
-                    logger.info(f"  - Full Document: {str(full_doc)[:300]}...")
-            except json.JSONDecodeError as e:
-                logger.error(f"Failed to parse document {i}: {e}")
-                logger.error(f"Raw content: {doc_str[:200]}...")
+        # Log first 1000 characters of context as preview
+        logger.info(f"\n{context[:1000]}...")
+        logger.info(f"\n[Total context length: {len(context)} characters]")
         logger.info("-" * 80)
     else:
         logger.warning("⚠️  Retriever returned no documents!")

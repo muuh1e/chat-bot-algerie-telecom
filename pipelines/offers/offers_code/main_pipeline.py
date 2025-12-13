@@ -19,7 +19,7 @@ import sys
 import logging
 from pathlib import Path
 
-from pipeline import load_documents, RetrievalPipeline
+from .pipeline import load_documents, RetrievalPipeline
 
 # Configure logging
 logging.basicConfig(

@@ -12,6 +12,23 @@ from pipelines.conventions.conventions import run_conventions_pipeline
 from pipelines.depot.depot import run_depot_pipeline 
 
 
+
+import sys
+import os
+
+# --- GLOBAL PATH FIX START ---
+# This block adds the 'offers_code', 'guide_code', etc. folders to Python's search path
+base_dir = os.path.dirname(os.path.abspath(__file__))
+pipelines_dir = os.path.join(base_dir, 'pipelines')
+
+# Iterate through all pipeline directories (e.g., 'offers', 'guide')
+for folder_name in os.listdir(pipelines_dir):
+    code_folder = os.path.join(pipelines_dir, folder_name, f'{folder_name}_code')
+    
+    # Check if the code folder exists and add it to the path
+    if os.path.isdir(code_folder) and code_folder not in sys.path:
+        sys.path.append(code_folder)
+
 print("starting app...")
 app = FastAPI()
 

@@ -25,7 +25,7 @@ import logging
 from pathlib import Path
 from collections import defaultdict
 
-from pipeline import load_documents, RetrievalPipeline
+from .pipeline import load_documents, RetrievalPipeline
 from pipeline.loader import safe_get  # reuse your helpers
 from pipeline.text_normalization import simple_normalize  # use shared normalization
 

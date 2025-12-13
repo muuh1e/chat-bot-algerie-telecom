@@ -12,7 +12,7 @@ Usage:
 import json
 from pathlib import Path
 
-from pipeline import load_documents, RetrievalPipeline
+from .pipeline import load_documents, RetrievalPipeline
 
 
 def Retriever(query: str, K: int):
@@ -79,4 +79,13 @@ def Retriever(query: str, K: int):
 
         organized.append(json.dumps(entry, ensure_ascii=False))
 
-    return organized
+    # Format the list of JSON strings into a single string for LLM consumption
+    if not organized:
+        return "No relevant documents found."
+    
+    # Join all document JSONs with separators for clarity
+    context_str = f"Retrieved {len(organized)} documents for query: '{query}'\n\n"
+    for i, doc_json_str in enumerate(organized, 1):
+        context_str += f"=== Document {i} ===\n{doc_json_str}\n\n"
+    
+    return context_str

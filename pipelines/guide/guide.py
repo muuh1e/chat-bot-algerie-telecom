@@ -1,7 +1,7 @@
 # pipelines/offers/offers.py
 from deepseek_client import call_deepseek
 import json
-from guide_code.retrieve_query import retrieve
+from pipelines.guide.guide_code.retrieve_query import retrieve
 
 SYSTEM_PROMPT = """
 You are an expert in Company Guide. 
